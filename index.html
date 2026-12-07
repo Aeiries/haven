@@ -72,6 +72,11 @@ label:first-child{margin-top:0}
 .stat b{display:block;font-size:24px;line-height:1;color:var(--navy)}
 :root[data-theme="dark"] .stat b,@media (prefers-color-scheme: dark){:root[data-theme="system"] .stat b{color:#fff}}
 .stat span{font-size:12px;color:var(--muted);font-weight:600}
+.tappable{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tappable:active{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,111,209,.15)}
+.tappable:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tappable .chev{color:var(--blue);font-weight:800}
+.card h3 .chev{float:right}
 .item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border-bottom:0;padding-bottom:2px}
 .item input[type="checkbox"]{width:22px;height:22px;margin-top:1px;accent-color:var(--blue);flex-shrink:0}
@@ -183,16 +188,16 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:18px 10px 6
         <p class="muted" id="homeGreeting" style="margin:0">Here's what's going on at home.</p>
       </div>
       <div class="stats">
-        <div class="stat"><b id="statShopping">0</b><span>To get</span></div>
-        <div class="stat"><b id="statTodos">0</b><span>To-dos open</span></div>
-        <div class="stat"><b id="statBills">0</b><span>Bills tracked</span></div>
+        <div class="stat tappable" id="statShoppingBox" role="button" tabindex="0" aria-label="Go to the shopping list"><b id="statShopping">0</b><span>Shopping list <span class="chev">›</span></span></div>
+        <div class="stat tappable" id="statTodosBox" role="button" tabindex="0" aria-label="Go to the to-do list"><b id="statTodos">0</b><span>To-dos open <span class="chev">›</span></span></div>
+        <div class="stat tappable" id="statBillsBox" role="button" tabindex="0" aria-label="Go to bills"><b id="statBills">0</b><span>Bills tracked <span class="chev">›</span></span></div>
       </div>
-      <div class="card">
-        <h3>Next bills due</h3>
+      <div class="card tappable" id="homeBillsCard" role="button" tabindex="0" aria-label="Go to bills">
+        <h3>Next bills due <span class="chev">›</span></h3>
         <div id="homeBills"></div>
       </div>
-      <div class="card">
-        <h3>Up next — to-dos</h3>
+      <div class="card tappable" id="homeTodosCard" role="button" tabindex="0" aria-label="Go to the to-do list">
+        <h3>Up next — to-dos <span class="chev">›</span></h3>
         <div id="homeTodos"></div>
       </div>
     </section>
@@ -385,6 +390,17 @@ function setTab(name){
 document.querySelectorAll('#bottomNav button').forEach(function(b){
   b.addEventListener('click',function(){ setTab(b.getAttribute('data-tab')); });
 });
+// Home boxes/cards navigate to their tabs (same logic as the tab bar)
+function makeTappable(id, tab){
+  var el=$(id); if(!el) return;
+  el.addEventListener('click',function(){ setTab(tab); });
+  el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setTab(tab); } });
+}
+makeTappable('statShoppingBox','shopping');
+makeTappable('statTodosBox','todo');
+makeTappable('statBillsBox','bills');
+makeTappable('homeBillsCard','bills');
+makeTappable('homeTodosCard','todo');
 
 // ---------- Bills date helpers ----------
 function lastDayOfMonth(y,m){ return new Date(y,m+1,0).getDate(); }
