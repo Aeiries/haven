@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2a4d">
+<title>Haven</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{
+  --blue:#1d6fd1; --blue-dark:#1559ab; --navy:#0b2a4d;
+  --bg:#f2f6fb; --card:#ffffff; --text:#13233a; --muted:#5b6b82; --line:#dde6f0;
+  --input:#ffffff; --danger:#c0392b; --green:#1a7f4b; --green-bg:#e6f4ec;
+  --pill:#eef3fa; --shadow:0 2px 10px rgba(11,42,77,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="system"]{
+    --bg:#0d1622; --card:#162233; --text:#e8eef6; --muted:#9db0c6; --line:#26374d;
+    --input:#0f1c2e; --green-bg:#123524; --pill:#1c2f47; --shadow:0 2px 10px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1622; --card:#162233; --text:#e8eef6; --muted:#9db0c6; --line:#26374d;
+  --input:#0f1c2e; --green-bg:#123524; --pill:#1c2f47; --shadow:0 2px 10px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;padding-bottom:86px}
+button,[role="button"],select,input,textarea{font:inherit}
+button{min-height:44px}
+a{color:var(--blue)}
+header.top{background:var(--navy);color:#fff;padding:16px 18px 14px;position:sticky;top:0;z-index:20}
+header.top .wrap{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header.top h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.02em}
+header.top p{margin:2px 0 0;font-size:13px;opacity:.82;font-weight:500}
+.avatar{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:15px;flex-shrink:0}
+main{max-width:640px;margin:0 auto;padding:16px 14px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.card h2{margin:0 0 6px;font-size:17px;letter-spacing:-.01em}
+.card h3{margin:0 0 8px;font-size:15px}
+.muted{color:var(--muted);font-size:13.5px;line-height:1.5}
+.small{font-size:12.5px;color:var(--muted)}
+.btn{border:0;border-radius:11px;padding:0 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
+.btn-primary{background:var(--blue);color:#fff;width:100%}
+.btn-primary:active{background:var(--blue-dark)}
+.btn-google{background:#fff;color:#1f1f1f;border:1px solid #dadce0;width:100%;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.btn-ghost{background:var(--pill);color:var(--text);border:1px solid var(--line)}
+.btn-danger-ghost{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn-sm{min-height:38px;padding:0 12px;font-size:13.5px;border-radius:9px}
+input[type="text"],input[type="email"],input[type="password"],input[type="number"],select,textarea{width:100%;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px 13px;min-height:46px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,111,209,.18)}
+textarea{resize:vertical;min-height:84px}
+label{font-size:13px;font-weight:600;display:block;margin:12px 0 6px}
+label:first-child{margin-top:0}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
+.error{background:#fdecea;color:#8b1e14;border:1px solid #f3c2bc;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.45;margin-top:12px;display:none}
+.error.show{display:block}
+.success{background:var(--green-bg);color:var(--green);border:1px solid #bfe3cf;padding:10px 12px;border-radius:10px;font-size:13.5px;margin-top:12px;display:none}
+.success.show{display:block}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:24px;line-height:1;color:var(--navy)}
+:root[data-theme="dark"] .stat b,@media (prefers-color-scheme: dark){:root[data-theme="system"] .stat b{color:#fff}}
+.stat span{font-size:12px;color:var(--muted);font-weight:600}
+.item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0;padding-bottom:2px}
+.item input[type="checkbox"]{width:22px;height:22px;margin-top:1px;accent-color:var(--blue);flex-shrink:0}
+.item-main{flex:1;min-width:0}
+.item-text{font-weight:600;line-height:1.35;word-break:break-word}
+.item.done .item-text{text-decoration:line-through;color:var(--muted)}
+.del{width:38px;height:38px;min-height:38px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;flex-shrink:0}
+.pill{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:var(--pill);font-size:12px;font-weight:700;white-space:nowrap}
+.pill.paid{background:var(--green-bg);color:var(--green)}
+.pill.due-soon{background:#fff3d6;color:#7a5200}
+.pill.overdue{background:#fdecea;color:#8b1e14}
+.bill-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.bill-row:last-child{border-bottom:0}
+.bill-amt{font-weight:800;white-space:nowrap}
+.invite-big{font-size:34px;letter-spacing:.18em;font-weight:800;text-align:center;background:var(--bg);border:1.5px dashed var(--blue);color:var(--blue);border-radius:12px;padding:16px 8px;margin:10px 0}
+.member{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.member:last-child{border:0}
+.member-dot{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .inner{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav.bottom button{background:none;border:0;padding:9px 2px 10px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px}
+nav.bottom button .ic{font-size:20px;line-height:1}
+nav.bottom button.active{color:var(--blue)}
+.view{display:none}
+.view.active{display:block}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:18px 10px 6px}
+.hero{text-align:center;padding:8px 4px 2px}
+.hero .house{font-size:42px}
+.hero h2{font-size:24px;margin:8px 0 6px;letter-spacing:-.02em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}}
+.empty{text-align:center;color:var(--muted);padding:18px 8px;font-size:14px;line-height:1.5}
+.hidden{display:none !important}
+.spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;margin:40px auto;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>🏠 Haven</h1>
+      <p id="headerSub">Your shared household, in one place</p>
+    </div>
+    <div class="avatar" id="headerAvatar">H</div>
+  </div>
+</header>
+
+<main>
+  <!-- Loading -->
+  <div id="loadingView"><div class="spinner"></div><p class="muted" style="text-align:center">Opening Haven…</p></div>
+
+  <!-- AUTH -->
+  <section id="authView" class="view">
+    <div class="hero">
+      <div class="house">🏠</div>
+      <h2>Welcome to Haven</h2>
+      <p class="muted">Shopping lists, to-dos, bills and notes — shared between you and your partner, updated live on both phones.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <button class="btn btn-google" id="googleBtn" type="button">
+        <span style="font-weight:800;font-size:18px">G</span> Continue with Google
+      </button>
+      <div class="divider">or with email</div>
+      <label for="emailInput">Email</label>
+      <input type="email" id="emailInput" autocomplete="email" placeholder="you@example.com">
+      <label for="passwordInput">Password</label>
+      <input type="password" id="passwordInput" autocomplete="current-password" placeholder="Your password">
+      <div style="height:14px"></div>
+      <button class="btn btn-primary" id="emailSignInBtn" type="button">Sign in</button>
+      <div style="height:10px"></div>
+      <button class="btn btn-ghost" id="emailCreateBtn" type="button" style="width:100%">Create account</button>
+      <div class="error" id="authError"></div>
+      <p class="small" style="margin-top:14px">Use the same account every time. Google sign-in is easiest — no new password to remember.</p>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section id="setupView" class="view">
+    <div class="card">
+      <h2>Set up your household</h2>
+      <p class="muted">One of you creates the household, the other joins with the invite code. After that, everything you add is shared.</p>
+      <p class="small" id="setupAccountLine"></p>
+    </div>
+    <div class="card">
+      <h3>Create a household</h3>
+      <label for="householdNameInput">Household name</label>
+      <input type="text" id="householdNameInput" placeholder="e.g. Trahan Home" maxlength="60">
+      <div style="height:12px"></div>
+      <button class="btn btn-primary" id="createHouseholdBtn" type="button">Create household</button>
+    </div>
+    <div class="card">
+      <h3>Join with an invite code</h3>
+      <label for="inviteInput">Invite code</label>
+      <input type="text" id="inviteInput" placeholder="e.g. K7MP2Q" maxlength="10" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700" autocapitalize="characters">
+      <div style="height:12px"></div>
+      <button class="btn btn-ghost" id="joinHouseholdBtn" type="button" style="width:100%">Join household</button>
+      <div class="error" id="setupError"></div>
+    </div>
+    <button class="btn btn-danger-ghost" id="setupSignOutBtn" type="button" style="width:100%">Sign out</button>
+  </section>
+
+  <!-- APP -->
+  <div id="appView" class="view">
+    <!-- HOME -->
+    <section id="tab-home" class="view active">
+      <div class="card">
+        <h2 id="homeHouseholdName">Our Home</h2>
+        <p class="muted" id="homeGreeting" style="margin:0">Here's what's going on at home.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="statShopping">0</b><span>To get</span></div>
+        <div class="stat"><b id="statTodos">0</b><span>To-dos open</span></div>
+        <div class="stat"><b id="statBills">0</b><span>Bills tracked</span></div>
+      </div>
+      <div class="card">
+        <h3>Next bills due</h3>
+        <div id="homeBills"></div>
+      </div>
+      <div class="card">
+        <h3>Up next — to-dos</h3>
+        <div id="homeTodos"></div>
+      </div>
+    </section>
+
+    <!-- SHOPPING -->
+    <section id="tab-shopping" class="view">
+      <div class="card">
+        <h2>🛒 Shopping</h2>
+        <div class="row">
+          <input type="text" id="shoppingInput" placeholder="Add an item — e.g. Milk">
+          <button class="btn btn-primary" id="shoppingAddBtn" type="button" style="width:auto;flex:0 0 84px">Add</button>
+        </div>
+        <div id="shoppingList"></div>
+        <div style="height:10px"></div>
+        <button class="btn btn-ghost btn-sm" id="clearShoppingBtn" type="button">Clear checked items</button>
+      </div>
+    </section>
+
+    <!-- TODO -->
+    <section id="tab-todo" class="view">
+      <div class="card">
+        <h2>✅ To-Do</h2>
+        <div class="row">
+          <input type="text" id="todoInput" placeholder="Add a task — e.g. Take out trash">
+          <button class="btn btn-primary" id="todoAddBtn" type="button" style="width:auto;flex:0 0 84px">Add</button>
+        </div>
+        <div id="todoList"></div>
+        <div style="height:10px"></div>
+        <button class="btn btn-ghost btn-sm" id="clearTodoBtn" type="button">Clear checked items</button>
+      </div>
+    </section>
+
+    <!-- BILLS -->
+    <section id="tab-bills" class="view">
+      <div class="card">
+        <h2>🧾 Upcoming Bills</h2>
+        <div id="billsList"></div>
+      </div>
+      <div class="card">
+        <h3>Add a bill</h3>
+        <label for="billName">Bill name</label>
+        <input type="text" id="billName" placeholder="e.g. Entergy">
+        <div class="row">
+          <div><label for="billAmount">Amount ($)</label><input type="number" id="billAmount" placeholder="0.00" min="0" step="0.01" inputmode="decimal"></div>
+          <div><label for="billDueDay">Due day (1–31)</label><input type="number" id="billDueDay" placeholder="28" min="1" max="31" inputmode="numeric"></div>
+        </div>
+        <label for="billNote">Note (optional)</label>
+        <input type="text" id="billNote" placeholder="e.g. Level billing">
+        <div class="error" id="billError"></div>
+        <div style="height:12px"></div>
+        <button class="btn btn-primary" id="billAddBtn" type="button">Add bill</button>
+      </div>
+    </section>
+
+    <!-- NOTES -->
+    <section id="tab-notes" class="view">
+      <div class="card">
+        <h2>📝 Notes</h2>
+        <div id="notesList"></div>
+      </div>
+      <div class="card">
+        <h3>Add a note</h3>
+        <label for="noteTitle">Title</label>
+        <input type="text" id="noteTitle" placeholder="e.g. Gate code, Wi-Fi, reminders…">
+        <label for="noteText">Note</label>
+        <textarea id="noteText" placeholder="Write it here…"></textarea>
+        <div class="error" id="noteError"></div>
+        <div style="height:12px"></div>
+        <button class="btn btn-primary" id="noteAddBtn" type="button">Save note</button>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="view">
+      <div class="card">
+        <h2>⚙️ Settings</h2>
+        <p class="small">Household</p>
+        <p style="font-weight:800;font-size:18px;margin:4px 0" id="settingsHouseholdName">—</p>
+        <p class="muted">Share this invite code with your partner so they can join this household:</p>
+        <div class="invite-big" id="inviteCodeBig">------</div>
+        <p class="small" style="text-align:center">They sign in, tap “Join with an invite code,” and enter it.</p>
+      </div>
+      <div class="card">
+        <h3>Members</h3>
+        <div id="memberList"></div>
+      </div>
+      <div class="card">
+        <h3>Appearance</h3>
+        <label for="appearanceSelect">Theme</label>
+        <select id="appearanceSelect">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <div style="height:16px"></div>
+        <p class="small">Signed in as</p>
+        <p style="font-weight:700;margin:4px 0 14px" id="signedInLine">—</p>
+        <button class="btn btn-danger-ghost" id="signOutBtn" type="button" style="width:100%">Sign out</button>
+      </div>
+      <div class="card">
+        <h3>About Haven</h3>
+        <p class="muted" style="margin:0">Haven is for everyday household sharing — lists, tasks, bills and notes. No passwords, card numbers or banking details are ever stored in Haven. Bill amounts here are just reminders, not payments.</p>
+      </div>
+    </section>
+  </div>
+
+  <footer>© 2026 @Aeiries — Haven</footer>
+</main>
+
+<nav class="bottom hidden" id="bottomNav">
+  <div class="inner">
+    <button data-tab="home" class="active" type="button"><span class="ic">🏠</span>Home</button>
+    <button data-tab="shopping" type="button"><span class="ic">🛒</span>Shopping</button>
+    <button data-tab="todo" type="button"><span class="ic">✅</span>To-Do</button>
+    <button data-tab="bills" type="button"><span class="ic">🧾</span>Bills</button>
+    <button data-tab="notes" type="button"><span class="ic">📝</span>Notes</button>
+    <button data-tab="settings" type="button"><span class="ic">⚙️</span>Settings</button>
+  </div>
+</nav>
+
+<script>
+try{ if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); } }catch(e){}
+
+// Appearance — persisted exactly as specified
+(function(){
+  var saved = 'system';
+  try{ saved = localStorage.getItem('haven-appearance') || 'system'; }catch(e){}
+  document.documentElement.setAttribute('data-theme', saved);
+})();
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDBwBdFn7CMET-FvzRR4ZL5LaolZj8bOIY",
+  authDomain: "haven-household.firebaseapp.com",
+  projectId: "haven-household",
+  storageBucket: "haven-household.firebasestorage.app",
+  messagingSenderId: "239833622357",
+  appId: "1:239833622357:web:df8878ef93b5591baf71dc"
+};
+var auth = null;
+var db = null;
+var firebaseReady = false;
+if (typeof firebase !== 'undefined') {
+  try {
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    firebaseReady = true;
+  } catch(e) { console.warn(e); }
+}
+
+var currentUser = null;
+var householdId = null;
+var householdData = null;
+var items = []; // {id, kind, text, done, byName, byUid}
+var bills = [];
+var notes = [];
+var unsubs = [];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function displayNameFor(user){ return (user && user.displayName) ? user.displayName : ((user && user.email) ? user.email.split('@')[0] : 'Someone'); }
+function showError(id,msg){ var el=$(id); if(!el) return; if(msg){ el.textContent=msg; el.classList.add('show'); } else { el.textContent=''; el.classList.remove('show'); } }
+function authErrorMsg(e){
+  if(!e) return 'Something went wrong. Try again.';
+  var code=e.code||'';
+  if(code.indexOf('wrong-password')>-1||code.indexOf('invalid-credential')>-1) return 'That email and password don\'t match. Check them and try again, or use Google sign-in.';
+  if(code.indexOf('user-not-found')>-1) return 'No account with that email yet — tap “Create account” first, or use Google sign-in.';
+  if(code.indexOf('email-already-in-use')>-1) return 'That email already has an account — tap “Sign in” instead.';
+  if(code.indexOf('weak-password')>-1) return 'Password needs at least 6 characters.';
+  if(code.indexOf('invalid-email')>-1) return 'That email address doesn\'t look right.';
+  if(code.indexOf('popup')>-1) return 'The Google sign-in window was blocked or closed. Trying another way…';
+  return e.message||'Something went wrong. Try again.';
+}
+function showView(id){
+  ['loadingView','authView','setupView','appView'].forEach(function(v){
+    var el=$(v); if(!el) return;
+    if(v===id){ el.classList.add('active'); if(v==='loadingView') el.style.display='block'; }
+    else { el.classList.remove('active'); if(v==='loadingView') el.style.display='none'; }
+  });
+  // loadingView is not a .view with active handling for others; ensure others hidden via class
+  if(id!=='loadingView'){ $('loadingView').style.display='none'; }
+  $('bottomNav').classList.toggle('hidden', id!=='appView');
+}
+function setTab(name){
+  document.querySelectorAll('#appView > section').forEach(function(s){ s.classList.remove('active'); });
+  var el=$('tab-'+name); if(el) el.classList.add('active');
+  document.querySelectorAll('#bottomNav button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab')===name); });
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#bottomNav button').forEach(function(b){
+  b.addEventListener('click',function(){ setTab(b.getAttribute('data-tab')); });
+});
+
+// ---------- Bills date helpers ----------
+function lastDayOfMonth(y,m){ return new Date(y,m+1,0).getDate(); }
+function clampedDate(y,m,dueDay){ var d=Math.min(dueDay,lastDayOfMonth(y,m)); return new Date(y,m,d); }
+function nextDueDate(dueDay){
+  var now=new Date(); var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var cand=clampedDate(now.getFullYear(),now.getMonth(),dueDay);
+  if(cand < today){ cand=clampedDate(now.getFullYear(),now.getMonth()+1,dueDay); if(cand.getMonth()!==((now.getMonth()+1)%12)){ /* handled by Date rollover */ } }
+  return cand;
+}
+function periodKeyFor(date){ return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0'); }
+function fmtDate(d){ return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:(d.getFullYear()!==new Date().getFullYear()?'numeric':undefined)}); }
+function fmtMoney(n){ var v=Number(n)||0; return '$'+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function daysUntil(d){ var now=new Date(); var t=new Date(now.getFullYear(),now.getMonth(),now.getDate()); var dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()); return Math.round((dd-t)/86400000); }
+function dueLabel(bill){
+  var nd=nextDueDate(bill.dueDay); var pk=periodKeyFor(nd);
+  var isPaid = bill.paidKey===pk;
+  var du=daysUntil(nd);
+  var when = du===0?'Due today':(du===1?'Due tomorrow':('Due in '+du+' days'));
+  return {date:nd, paid:isPaid, days:du, when:when, period:pk};
+}
+
+// ---------- Rendering ----------
+function renderAll(){ renderHome(); renderItems('shopping'); renderItems('todo'); renderBills(); renderNotes(); renderSettings(); }
+function renderHome(){
+  if(householdData) $('homeHouseholdName').textContent=householdData.name||'Our Home';
+  var name=displayNameFor(currentUser);
+  $('homeGreeting').textContent='Hi '+name+' — here\'s what\'s going on at home.';
+  var shopOpen=items.filter(function(i){return i.kind==='shopping'&&!i.done;}).length;
+  var todoOpen=items.filter(function(i){return i.kind==='todo'&&!i.done;}).length;
+  $('statShopping').textContent=shopOpen;
+  $('statTodos').textContent=todoOpen;
+  $('statBills').textContent=bills.length;
+  // Next 3 bills sorted by actual next due date
+  var sorted=bills.slice().sort(function(a,b){ return nextDueDate(a.dueDay)-nextDueDate(b.dueDay); }).slice(0,3);
+  if(!sorted.length){ $('homeBills').innerHTML='<div class="empty">No bills yet.<br>Add your first bill in the Bills tab.</div>'; }
+  else{
+    $('homeBills').innerHTML=sorted.map(function(b){
+      var info=dueLabel(b);
+      var pill = info.paid ? '<span class="pill paid">✓ Paid</span>' : (info.days<=3 ? '<span class="pill due-soon">'+esc(info.when)+'</span>' : '<span class="pill">'+esc(info.when)+'</span>');
+      return '<div class="bill-row"><div><div style="font-weight:700">'+esc(b.name)+'</div><div class="small">'+esc(fmtDate(info.date))+'</div></div><div style="text-align:right"><div class="bill-amt">'+esc(fmtMoney(b.amount))+'</div>'+pill+'</div></div>';
+    }).join('');
+  }
+  var openTodos=items.filter(function(i){return i.kind==='todo'&&!i.done;}).slice(0,5);
+  if(!openTodos.length){ $('homeTodos').innerHTML='<div class="empty">All caught up 🎉<br>No open to-dos right now.</div>'; }
+  else{
+    $('homeTodos').innerHTML=openTodos.map(function(i){
+      return '<div class="item"><div class="item-main"><div class="item-text">'+esc(i.text)+'</div><div class="small">added by '+esc(i.byName||'Someone')+'</div></div></div>';
+    }).join('');
+  }
+}
+function renderItems(kind){
+  var listEl = kind==='shopping' ? $('shoppingList') : $('todoList');
+  var filtered=items.filter(function(i){return i.kind===kind;});
+  if(!filtered.length){ listEl.innerHTML='<div class="empty">'+(kind==='shopping'?'Your shopping list is empty.':'Nothing here yet — add your first task above.')+'</div>'; return; }
+  listEl.innerHTML=filtered.map(function(i){
+    return '<div class="item '+(i.done?'done':'')+'"><input type="checkbox" data-toggle="'+i.id+'" '+(i.done?'checked':'')+' aria-label="Mark done"><div class="item-main"><div class="item-text">'+esc(i.text)+'</div><div class="small">added by '+esc(i.byName||'Someone')+'</div></div><button class="del" data-del-item="'+i.id+'" aria-label="Delete">✕</button></div>';
+  }).join('');
+  listEl.querySelectorAll('[data-toggle]').forEach(function(cb){
+    cb.addEventListener('change',function(){ toggleItem(cb.getAttribute('data-toggle'), cb.checked); });
+  });
+  listEl.querySelectorAll('[data-del-item]').forEach(function(btn){
+    btn.addEventListener('click',function(){ deleteItem(btn.getAttribute('data-del-item')); });
+  });
+}
+function renderBills(){
+  var el=$('billsList');
+  if(!bills.length){ el.innerHTML='<div class="empty">No bills tracked yet.<br>Add one below — name, amount, and the day of the month it\'s due.</div>'; return; }
+  var sorted=bills.slice().sort(function(a,b){ return nextDueDate(a.dueDay)-nextDueDate(b.dueDay); });
+  el.innerHTML=sorted.map(function(b){
+    var info=dueLabel(b);
+    var pill = info.paid ? '<span class="pill paid">✓ Paid for '+esc(fmtDate(info.date))+'</span>' : (info.days<=0 ? '<span class="pill overdue">'+esc(info.when)+'</span>' : (info.days<=3 ? '<span class="pill due-soon">'+esc(info.when)+'</span>' : '<span class="pill">'+esc(info.when)+'</span>'));
+    return '<div class="bill-row"><div style="flex:1;min-width:0"><div style="font-weight:700">'+esc(b.name)+'</div><div class="small">Due '+esc(fmtDate(info.date))+' · day '+esc(b.dueDay)+' of the month'+(b.note?' · '+esc(b.note):'')+'</div><div style="margin-top:6px">'+pill+'</div></div><div style="text-align:right"><div class="bill-amt">'+esc(fmtMoney(b.amount))+'</div><div style="display:flex;gap:6px;margin-top:8px;justify-content:flex-end"><button class="btn '+(info.paid?'btn-ghost':'btn-primary')+' btn-sm" data-paid="'+b.id+'" style="width:auto">'+(info.paid?'Undo':'Mark paid')+'</button><button class="del" data-del-bill="'+b.id+'" aria-label="Delete bill">✕</button></div></div></div>';
+  }).join('');
+  el.querySelectorAll('[data-paid]').forEach(function(btn){
+    btn.addEventListener('click',function(){ togglePaid(btn.getAttribute('data-paid')); });
+  });
+  el.querySelectorAll('[data-del-bill]').forEach(function(btn){
+    btn.addEventListener('click',function(){ deleteBill(btn.getAttribute('data-del-bill')); });
+  });
+}
+function renderNotes(){
+  var el=$('notesList');
+  if(!notes.length){ el.innerHTML='<div class="empty">No notes yet.<br>Gate codes, reminders, house info — put it here so you both have it.</div>'; return; }
+  el.innerHTML=notes.map(function(n){
+    return '<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px"><div style="font-weight:700">'+esc(n.title||'Note')+'</div><button class="del" data-del-note="'+n.id+'" aria-label="Delete note">✕</button></div>'+(n.text?'<div style="white-space:pre-wrap;line-height:1.5;margin-top:4px">'+esc(n.text)+'</div>':'')+'<div class="small" style="margin-top:6px">last edited by '+esc(n.byName||'Someone')+'</div></div>';
+  }).join('');
+  // remove last border visually via CSS not needed
+  el.querySelectorAll('[data-del-note]').forEach(function(btn){
+    btn.addEventListener('click',function(){ deleteNote(btn.getAttribute('data-del-note')); });
+  });
+}
+function renderSettings(){
+  if(householdData){
+    $('settingsHouseholdName').textContent=householdData.name||'—';
+    $('inviteCodeBig').textContent=householdData.inviteCode||'------';
+    var info=householdData.memberInfo||{};
+    var keys=Object.keys(info);
+    if(keys.length){
+      $('memberList').innerHTML=keys.map(function(uid){
+        var m=info[uid]||{}; var nm=m.name||m.email||'Member';
+        return '<div class="member"><div class="member-dot">'+esc(String(nm).charAt(0).toUpperCase())+'</div><div><div style="font-weight:700">'+esc(nm)+'</div><div class="small">'+esc(m.email||'')+'</div></div></div>';
+      }).join('');
+    } else { $('memberList').innerHTML='<div class="empty">No members listed yet.</div>'; }
+  }
+  if(currentUser){ $('signedInLine').textContent=(currentUser.displayName?currentUser.displayName+' · ':'')+(currentUser.email||''); $('headerAvatar').textContent=String(displayNameFor(currentUser)).charAt(0).toUpperCase(); $('headerSub').textContent=householdData?(householdData.name||'Shared household'):'Your shared household, in one place'; }
+}
+
+// ---------- Firestore actions ----------
+function itemsRef(){ return db.collection('households').doc(householdId).collection('items'); }
+function billsRef(){ return db.collection('households').doc(householdId).collection('bills'); }
+function notesRef(){ return db.collection('households').doc(householdId).collection('notes'); }
+
+function addItem(kind){
+  var input = kind==='shopping' ? $('shoppingInput') : $('todoInput');
+  var text=(input.value||'').trim(); if(!text) return;
+  input.value='';
+  itemsRef().add({kind:kind, text:text, done:false, byName:displayNameFor(currentUser), byUid:currentUser.uid, createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(e){ console.warn(e); });
+}
+function toggleItem(id, done){ itemsRef().doc(id).update({done:!!done}).catch(function(){}); }
+function deleteItem(id){ itemsRef().doc(id).delete().catch(function(){}); }
+function clearChecked(kind){
+  var batch=db.batch(); var count=0;
+  items.filter(function(i){return i.kind===kind&&i.done;}).forEach(function(i){ batch.delete(itemsRef().doc(i.id)); count++; });
+  if(count) batch.commit().catch(function(){});
+}
+function togglePaid(id){
+  var bill=bills.find(function(b){return b.id===id;}); if(!bill) return;
+  var info=dueLabel(bill);
+  var newKey = info.paid ? '' : info.period;
+  billsRef().doc(id).update({paidKey:newKey}).catch(function(){});
+}
+function deleteBill(id){ billsRef().doc(id).delete().catch(function(){}); }
+function deleteNote(id){ notesRef().doc(id).delete().catch(function(){}); }
+
+function subscribeHousehold(){
+  unsubs.forEach(function(u){ try{u();}catch(e){} }); unsubs=[];
+  unsubs.push(db.collection('households').doc(householdId).onSnapshot(function(snap){ if(snap.exists){ householdData=Object.assign({id:snap.id}, snap.data()); renderAll(); } }));
+  unsubs.push(itemsRef().orderBy('createdAt','asc').onSnapshot(function(snap){ items=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());}); renderHome(); renderItems('shopping'); renderItems('todo'); }, function(e){ console.warn(e); }));
+  unsubs.push(billsRef().orderBy('dueDay','asc').onSnapshot(function(snap){ bills=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());}); renderHome(); renderBills(); }, function(e){ console.warn(e); }));
+  unsubs.push(notesRef().orderBy('updatedAt','desc').onSnapshot(function(snap){ notes=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());}); renderNotes(); }, function(e){ console.warn(e); }));
+}
+
+async function findHousehold(user){
+  var snap=await db.collection('households').where('members','array-contains',user.uid).limit(1).get();
+  if(!snap.empty){ var doc=snap.docs[0]; householdId=doc.id; householdData=Object.assign({id:doc.id},doc.data()); return true; }
+  return false;
+}
+
+function randomInviteCode(){
+  var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; var code='';
+  for(var i=0;i<6;i++){ code+=chars.charAt(Math.floor(Math.random()*chars.length)); }
+  return code;
+}
+
+// ---------- Auth wiring ----------
+$('googleBtn').addEventListener('click', function(){
+  if(!firebaseReady){ showError('authError','Sign-in isn\'t available right now — check your connection and reload.'); return; }
+  showError('authError','');
+  var provider=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).catch(function(e){
+    if(e.code==='auth/popup-blocked'||e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'){
+      auth.signInWithRedirect(provider).catch(function(e2){ showError('authError', authErrorMsg(e2)); });
+    } else { showError('authError', authErrorMsg(e)); }
+  });
+});
+$('emailSignInBtn').addEventListener('click', function(){
+  if(!firebaseReady){ showError('authError','Sign-in isn\'t available right now — check your connection and reload.'); return; }
+  showError('authError','');
+  var email=($('emailInput').value||'').trim(); var pw=$('passwordInput').value||'';
+  if(!email||!pw){ showError('authError','Enter your email and password.'); return; }
+  auth.signInWithEmailAndPassword(email,pw).catch(function(e){ showError('authError', authErrorMsg(e)); });
+});
+$('emailCreateBtn').addEventListener('click', function(){
+  if(!firebaseReady){ showError('authError','Sign-in isn\'t available right now — check your connection and reload.'); return; }
+  showError('authError','');
+  var email=($('emailInput').value||'').trim(); var pw=$('passwordInput').value||'';
+  if(!email||!pw){ showError('authError','Enter an email and a password (at least 6 characters) to create your account.'); return; }
+  auth.createUserWithEmailAndPassword(email,pw).catch(function(e){ showError('authError', authErrorMsg(e)); });
+});
+$('passwordInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ $('emailSignInBtn').click(); } });
+
+function doSignOut(){ unsubs.forEach(function(u){try{u();}catch(e){}}); unsubs=[]; householdId=null; householdData=null; if(auth) auth.signOut(); else showView('authView'); }
+$('signOutBtn').addEventListener('click', doSignOut);
+$('setupSignOutBtn').addEventListener('click', doSignOut);
+
+// ---------- Setup wiring ----------
+$('createHouseholdBtn').addEventListener('click', async function(){
+  showError('setupError','');
+  var name=($('householdNameInput').value||'').trim()||'Our Home';
+  var user=currentUser; if(!user) return;
+  var code=randomInviteCode();
+  try{
+    var info={}; info[user.uid]={name:displayNameFor(user), email:user.email||''};
+    var ref=await db.collection('households').add({name:name, ownerUid:user.uid, members:[user.uid], memberInfo:info, inviteCode:code, createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    householdId=ref.id;
+    await db.collection('invites').doc(code).set({household:ref.id});
+    await db.collection('users').doc(user.uid).set({email:user.email||'', name:displayNameFor(user), household:ref.id});
+    householdData={id:ref.id, name:name, inviteCode:code, memberInfo:info, members:[user.uid]};
+    showView('appView'); setTab('home'); subscribeHousehold(); renderAll();
+  }catch(e){ showError('setupError', e.message||'Could not create the household. Try again.'); }
+});
+$('joinHouseholdBtn').addEventListener('click', async function(){
+  showError('setupError','');
+  var code=($('inviteInput').value||'').trim().toUpperCase();
+  if(!code){ showError('setupError','Enter the invite code your partner shared with you.'); return; }
+  var user=currentUser; if(!user) return;
+  try{
+    var inv=await db.collection('invites').doc(code).get();
+    if(!inv.exists){ showError('setupError','That code didn\'t match a household. Double-check it and try again.'); return; }
+    var hid=inv.data().household;
+    var update={ members: firebase.firestore.FieldValue.arrayUnion(user.uid) };
+    update['memberInfo.'+user.uid]={name:displayNameFor(user), email:user.email||''};
+    await db.collection('households').doc(hid).update(update);
+    await db.collection('users').doc(user.uid).set({email:user.email||'', name:displayNameFor(user), household:hid});
+    householdId=hid;
+    var snap=await db.collection('households').doc(hid).get();
+    householdData=Object.assign({id:hid}, snap.data()||{});
+    showView('appView'); setTab('home'); subscribeHousehold(); renderAll();
+  }catch(e){ showError('setupError', e.message||'Could not join that household. Try again.'); }
+});
+
+// ---------- Add forms ----------
+$('shoppingAddBtn').addEventListener('click',function(){ addItem('shopping'); });
+$('shoppingInput').addEventListener('keydown',function(e){ if(e.key==='Enter') addItem('shopping'); });
+$('todoAddBtn').addEventListener('click',function(){ addItem('todo'); });
+$('todoInput').addEventListener('keydown',function(e){ if(e.key==='Enter') addItem('todo'); });
+$('clearShoppingBtn').addEventListener('click',function(){ clearChecked('shopping'); });
+$('clearTodoBtn').addEventListener('click',function(){ clearChecked('todo'); });
+
+$('billAddBtn').addEventListener('click', function(){
+  showError('billError','');
+  var name=($('billName').value||'').trim();
+  var amount=parseFloat($('billAmount').value);
+  var dueDay=parseInt($('billDueDay').value,10);
+  var note=($('billNote').value||'').trim();
+  if(!name){ showError('billError','Give the bill a name — e.g. Entergy.'); return; }
+  if(isNaN(amount)||amount<=0){ showError('billError','Enter an amount greater than $0.'); return; }
+  if(isNaN(dueDay)||dueDay<1||dueDay>31){ showError('billError','Due day must be a number from 1 to 31.'); return; }
+  billsRef().add({name:name, amount:amount, dueDay:dueDay, note:note, paidKey:'', createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){
+    $('billName').value=''; $('billAmount').value=''; $('billDueDay').value=''; $('billNote').value='';
+  }).catch(function(e){ showError('billError', e.message); });
+});
+$('noteAddBtn').addEventListener('click', function(){
+  showError('noteError','');
+  var title=($('noteTitle').value||'').trim(); var text=($('noteText').value||'').trim();
+  if(!title && !text){ showError('noteError','Write a title or a note first.'); return; }
+  if(!title) title='Note';
+  notesRef().add({title:title, text:text, byName:displayNameFor(currentUser), byUid:currentUser.uid, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){
+    $('noteTitle').value=''; $('noteText').value='';
+  }).catch(function(e){ showError('noteError', e.message); });
+});
+
+// Appearance select
+(function(){
+  var sel=$('appearanceSelect');
+  var saved='system'; try{ saved=localStorage.getItem('haven-appearance')||'system'; }catch(e){}
+  sel.value=saved;
+  sel.addEventListener('change',function(){
+    document.documentElement.setAttribute('data-theme', sel.value);
+    try{ localStorage.setItem('haven-appearance', sel.value); }catch(e){}
+  });
+})();
+
+// ---------- Auth state ----------
+if(!firebaseReady){
+  showView('authView');
+  showError('authError','Couldn\'t load sign-in just now. Check your connection and reload the page.');
+} else auth.onAuthStateChanged(async function(user){
+  currentUser=user;
+  if(!user){ showView('authView'); return; }
+  $('setupAccountLine').textContent='Signed in as '+(user.email||displayNameFor(user));
+  showView('loadingView'); $('loadingView').style.display='block';
+  try{
+    var found=await findHousehold(user);
+    if(found){ showView('appView'); setTab('home'); subscribeHousehold(); renderAll(); }
+    else { showView('setupView'); }
+  }catch(e){
+    // If the query fails (e.g. rules/index), fall back to setup so the user isn't stuck
+    console.warn(e);
+    showView('setupView');
+  }
+});
+</script>
+</body>
+</html>
